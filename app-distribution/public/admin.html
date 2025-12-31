@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APP分发中心 - 管理员后台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .admin-container {
+            display: none;
+            width: 100%;
+            max-width: 1400px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-header h1 {
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-nav {
+            background: #f5f5f5;
+            padding: 20px 40px;
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            background: white;
+            border: 2px solid #2196F3;
+            color: #2196F3;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-btn.active, .nav-btn:hover {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .admin-content {
+            padding: 40px;
+            min-height: 600px;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #333;
+        }
+        
+        .login-title h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: #2196F3;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 17px;
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-top: 20px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .upload-area {
+            border: 3px dashed #4CAF50;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            background: #f8fff8;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 30px;
+        }
+        
+        .upload-area:hover {
+            background: #f0fff0;
+            border-color: #2E7D32;
+        }
+        
+        .upload-area i {
+            font-size: 4rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        #selectedFile {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .file-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .upload-btn {
+            width: 100%;
+            padding: 17px;
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-top: 30px;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .upload-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .apps-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .apps-table th {
+            background: #f5f5f5;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .apps-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        
+        .apps-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .app-platform {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .platform-android {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .platform-ios {
+            background: #666666;
+            color: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-edit, .btn-delete, .btn-copy {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-edit {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-copy {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background: #1976D2;
+        }
+        
+        .btn-delete:hover {
+            background: #d32f2f;
+        }
+        
+        .btn-copy:hover {
+            background: #f57c00;
+        }
+        
+        .logout-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            background: #f5f5f5;
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #4CAF50;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+        
+        @media (max-width: 768px) {
+            .login-container, .admin-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .admin-nav {
+                flex-wrap: wrap;
+            }
+            
+            .apps-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div class="login-container" id="loginPage">
+        <div class="login-title">
+            <h1><i class="fas fa-lock"></i> 管理员登录</h1>
+            <p>请输入管理员密码访问控制面板</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="adminPassword"><i class="fas fa-key"></i> 管理员密码</label>
+                <input type="password" id="adminPassword" required placeholder="请输入管理员密码">
+            </div>
+            
+            <button type="submit" class="login-btn">
+                <i class="fas fa-sign-in-alt"></i> 登录管理后台
+            </button>
+        </form>
+        
+        <div class="status-message" id="loginMessage"></div>
+    </div>
+    
+    <!-- 管理员后台 -->
+    <div class="admin-container" id="adminPage">
+        <div class="admin-header">
+            <h1><i class="fas fa-cogs"></i> APP分发管理后台</h1>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> 退出登录
+            </button>
+        </div>
+        
+        <div class="admin-nav">
+            <button class="nav-btn active" onclick="showPage('upload')">
+                <i class="fas fa-upload"></i> 上传APP
+            </button>
+            <button class="nav-btn" onclick="showPage('manage')">
+                <i class="fas fa-list"></i> 管理APP
+            </button>
+            <button class="nav-btn" onclick="showPage('stats')">
+                <i class="fas fa-chart-bar"></i> 数据统计
+            </button>
+            <button class="nav-btn" onclick="showPage('settings')">
+                <i class="fas fa-cog"></i> 系统设置
+            </button>
+        </div>
+        
+        <div class="admin-content">
+            <!-- 上传页面 -->
+            <div id="pageUpload" class="page active">
+                <h2 class="section-title"><i class="fas fa-upload"></i> 上传新APP</h2>
+                
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>点击选择APP文件，或拖放到这里</h3>
+                    <p>支持APK/IPA文件，最大1GB</p>
+                </div>
+                
+                <input type="file" id="fileInput" accept=".apk,.ipa" onchange="showSelectedFile()">
+                
+                <div id="selectedFile">
+                    <div class="file-info">
+                        <div>
+                            <h4 id="fileName"></h4>
+                            <p id="fileSize"></p>
+                        </div>
+                        <button onclick="clearFile()" style="background: #f44336; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">
+                            清除
+                        </button>
+                    </div>
+                </div>
+                
+                <form id="uploadForm">
+                    <div class="input-group">
+                        <label for="appName"><i class="fas fa-tag"></i> 应用名称</label>
+                        <input type="text" id="appName" required placeholder="请输入应用名称">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="appVersion"><i class="fas fa-code-branch"></i> 版本号</label>
+                        <input type="text" id="appVersion" required placeholder="例如：1.0.0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="appPlatform"><i class="fas fa-mobile-alt"></i> 平台</label>
+                        <select id="appPlatform" required>
+                            <option value="">选择平台</option>
+                            <option value="android">Android (APK)</option>
+                            <option value="ios">iOS (IPA)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="appDescription"><i class="fas fa-file-alt"></i> 应用描述</label>
+                        <textarea id="appDescription" rows="4" placeholder="请输入应用描述"></textarea>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="requiresPassword"><i class="fas fa-lock"></i> 下载权限</label>
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="radio" name="access" value="public" checked onchange="togglePasswordField(false)"> 
+                                公开下载
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="radio" name="access" value="private" onchange="togglePasswordField(true)"> 
+                                密码下载
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group" id="passwordField" style="display: none;">
+                        <label for="downloadPassword"><i class="fas fa-key"></i> 下载密码</label>
+                        <input type="text" id="downloadPassword" placeholder="设置下载密码（留空则随机生成）">
+                    </div>
+                    
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    
+                    <button type="submit" class="upload-btn" id="uploadBtn">
+                        <i class="fas fa-upload"></i> 开始上传
+                    </button>
+                </form>
+                
+                <div class="status-message" id="uploadMessage"></div>
+            </div>
+            
+            <!-- 管理页面 -->
+            <div id="pageManage" class="page">
+                <h2 class="section-title"><i class="fas fa-list"></i> 应用管理</h2>
+                
+                <div style="margin-bottom: 30px;">
+                    <input type="text" id="searchApp" placeholder="搜索应用名称..." style="width: 100%; padding: 12px 15px; border: 2px solid #ddd; border-radius: 8px;">
+                </div>
+                
+                <table class="apps-table">
+                    <thead>
+                        <tr>
+                            <th>应用名称</th>
+                            <th>版本</th>
+                            <th>平台</th>
+                            <th>文件大小</th>
+                            <th>下载次数</th>
+                            <th>上传时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appsTableBody">
+                        <!-- 应用列表会动态加载到这里 -->
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                                <p>正在加载应用列表...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 数据统计页面 -->
+            <div id="pageStats" class="page">
+                <h2 class="section-title"><i class="fas fa-chart-bar"></i> 数据统计</h2>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 40px;">
+                    <div style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); color: white; padding: 30px; border-radius: 15px;">
+                        <h3 style="font-size: 1.2rem; margin-bottom: 10px;">总应用数</h3>
+                        <div style="font-size: 3rem; font-weight: bold;" id="statTotalApps">0</div>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%); color: white; padding: 30px; border-radius: 15px;">
+                        <h3 style="font-size: 1.2rem; margin-bottom: 10px;">总下载量</h3>
+                        <div style="font-size: 3rem; font-weight: bold;" id="statTotalDownloads">0</div>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); color: white; padding: 30px; border-radius: 15px;">
+                        <h3 style="font-size: 1.2rem; margin-bottom: 10px;">Android应用</h3>
+                        <div style="font-size: 3rem; font-weight: bold;" id="statAndroidApps">0</div>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #666666 0%, #444444 100%); color: white; padding: 30px; border-radius: 15px;">
+                        <h3 style="font-size: 1.2rem; margin-bottom: 10px;">iOS应用</h3>
+                        <div style="font-size: 3rem; font-weight: bold;" id="statIosApps">0</div>
+                    </div>
+                </div>
+                
+                <div style="background: #f5f5f5; padding: 30px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 20px; color: #333;">最近7天下载趋势</h3>
+                    <div id="downloadChart" style="height: 300px; display: flex; align-items: flex-end; gap: 10px;">
+                        <!-- 图表会动态生成 -->
+                        <div style="text-align: center; color: #666; width: 100%; padding: 40px;">
+                            <i class="fas fa-chart-line" style="font-size: 2rem; margin-bottom: 15px; opacity: 0.5;"></i>
+                            <p>暂无统计数据</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 系统设置页面 -->
+            <div id="pageSettings" class="page">
+                <h2 class="section-title"><i class="fas fa-cog"></i> 系统设置</h2>
+                
+                <div style="max-width: 600px;">
+                    <div class="input-group">
+                        <label for="changeAdminPassword"><i class="fas fa-key"></i> 修改管理员密码</label>
+                        <input type="password" id="newAdminPassword" placeholder="输入新密码">
+                        <input type="password" id="confirmAdminPassword" placeholder="确认新密码" style="margin-top: 10px;">
+                        <button onclick="changeAdminPassword()" style="margin-top: 15px; padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            修改密码
+                        </button>
+                    </div>
+                    
+                    <div class="input-group" style="margin-top: 40px;">
+                        <label><i class="fas fa-bell"></i> 通知设置</label>
+                        <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 10px;">
+                            <label style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>新文件上传通知</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </label>
+                            <label style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>每日下载统计</span>
+                                <label class="switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = null;
+        let selectedFile = null;
+        
+        // 登录
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('adminPassword').value;
+            const messageDiv = document.getElementById('loginMessage');
+            
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    authToken = data.token;
+                    localStorage.setItem('adminToken', authToken);
+                    showAdminPage();
+                } else {
+                    throw new Error(data.error || '登录失败');
+                }
+            } catch (error) {
+                messageDiv.textContent = '登录失败: ' + error.message;
+                messageDiv.className = 'status-message error';
+                messageDiv.style.display = 'block';
+            }
+        });
+        
+        // 检查本地存储的token
+        function checkAuth() {
+            const token = localStorage.getItem('adminToken');
+            if (token) {
+                authToken = token;
+                showAdminPage();
+            }
+        }
+        
+        // 显示管理员页面
+        function showAdminPage() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('adminPage').style.display = 'block';
+            loadAdminData();
+        }
+        
+        // 显示页面
+        function showPage(pageId) {
+            // 更新导航按钮
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 显示对应页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById('page' + pageId.charAt(0).toUpperCase() + pageId.slice(1)).classList.add('active');
+            
+            // 加载页面数据
+            if (pageId === 'manage') {
+                loadAppsList();
+            } else if (pageId === 'stats') {
+                loadStats();
+            }
+        }
+        
+        // 显示选择的文件
+        function showSelectedFile() {
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput.files.length > 0) {
+                selectedFile = fileInput.files[0];
+                
+                const selectedFileDiv = document.getElementById('selectedFile');
+                document.getElementById('fileName').textContent = selectedFile.name;
+                document.getElementById('fileSize').textContent = formatFileSize(selectedFile.size);
+                selectedFileDiv.style.display = 'block';
+                
+                // 自动填充应用名称和版本
+                const fileName = selectedFile.name.replace(/\.[^/.]+$/, "");
+                const versionMatch = fileName.match(/(\d+\.\d+\.\d+)/);
+                
+                document.getElementById('appName').value = fileName.replace(/_/g, ' ').replace(/v?\d+\.\d+\.\d+/, '').trim();
+                if (versionMatch) {
+                    document.getElementById('appVersion').value = versionMatch[1];
+                }
+                
+                // 自动选择平台
+                if (selectedFile.name.endsWith('.apk')) {
+                    document.getElementById('appPlatform').value = 'android';
+                } else if (selectedFile.name.endsWith('.ipa')) {
+                    document.getElementById('appPlatform').value = 'ios';
+                }
+            }
+        }
+        
+        // 清除文件
+        function clearFile() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('selectedFile').style.display = 'none';
+            selectedFile = null;
+        }
+        
+        // 切换密码字段
+        function togglePasswordField(show) {
+            document.getElementById('passwordField').style.display = show ? 'block' : 'none';
+            if (!show) {
+                document.getElementById('downloadPassword').value = '';
+            }
+        }
+        
+        // 上传文件
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!selectedFile) {
+                showMessage('请选择要上传的文件', 'error');
+                return;
+            }
+            
+            const appName = document.getElementById('appName').value;
+            const appVersion = document.getElementById('appVersion').value;
+            const appPlatform = document.getElementById('appPlatform').value;
+            const appDescription = document.getElementById('appDescription').value;
+            const requiresPassword = document.querySelector('input[name="access"]:checked').value === 'private';
+            const downloadPassword = document.getElementById('downloadPassword').value;
+            
+            if (!appName || !appVersion || !appPlatform) {
+                showMessage('请填写完整的应用信息', 'error');
+                return;
+            }
+            
+            // 验证文件大小（1GB限制）
+            if (selectedFile.size > 1024 * 1024 * 1024) {
+                showMessage('文件大小不能超过1GB', 'error');
+                return;
+            }
+            
+            // 获取OSS上传凭证
+            try {
+                const tokenResponse = await fetch('/api/oss/token', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!tokenResponse.ok) {
+                    throw new Error('获取上传凭证失败');
+                }
+                
+                const tokenData = await tokenResponse.json();
+                
+                // 显示进度条
+                const progressContainer = document.getElementById('progressContainer');
+                const progressBar = document.getElementById('progressBar');
+                const uploadBtn = document.getElementById('uploadBtn');
+                
+                progressContainer.style.display = 'block';
+                progressBar.style.width = '0%';
+                uploadBtn.disabled = true;
+                uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 上传中...';
+                
+                // 使用FormData上传到OSS
+                const formData = new FormData();
+                formData.append('key', tokenData.key);
+                formData.append('policy', tokenData.policy);
+                formData.append('OSSAccessKeyId', tokenData.accessid);
+                formData.append('signature', tokenData.signature);
+                formData.append('file', selectedFile);
+                
+                // 上传到OSS
+                const uploadResponse = await fetch(tokenData.host, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (uploadResponse.ok) {
+                    progressBar.style.width = '50%';
+                    
+                    // 保存应用信息到数据库
+                    const appData = {
+                        name: appName,
+                        version: appVersion,
+                        platform: appPlatform,
+                        description: appDescription,
+                        fileSize: selectedFile.size,
+                        fileName: selectedFile.name,
+                        fileKey: tokenData.key,
+                        requiresPassword: requiresPassword,
+                        downloadPassword: downloadPassword || generateRandomPassword(),
+                        uploadTime: new Date().toISOString()
+                    };
+                    
+                    const saveResponse = await fetch('/api/admin/upload', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${authToken}`
+                        },
+                        body: JSON.stringify(appData)
+                    });
+                    
+                    if (saveResponse.ok) {
+                        progressBar.style.width = '100%';
+                        showMessage('应用上传成功！', 'success');
+                        
+                        // 重置表单
+                        setTimeout(() => {
+                            clearFile();
+                            document.getElementById('uploadForm').reset();
+                            progressContainer.style.display = 'none';
+                            uploadBtn.disabled = false;
+                            uploadBtn.innerHTML = '<i class="fas fa-upload"></i> 开始上传';
+                            togglePasswordField(false);
+                        }, 2000);
+                    } else {
+                        throw new Error('保存应用信息失败');
+                    }
+                } else {
+                    throw new Error('文件上传失败');
+                }
+            } catch (error) {
+                console.error('上传出错:', error);
+                showMessage('上传失败: ' + error.message, 'error');
+                
+                // 重置按钮
+                const uploadBtn = document.getElementById('uploadBtn');
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = '<i class="fas fa-upload"></i> 开始上传';
+                document.getElementById('progressContainer').style.display = 'none';
+            }
+        });
+        
+        // 加载应用列表
+        async function loadAppsList() {
+            try {
+                const response = await fetch('/api/admin/list', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('加载失败');
+                }
+                
+                const apps = await response.json();
+                renderAppsTable(apps);
+                
+            } catch (error) {
+                console.error('加载应用列表出错:', error);
+                document.getElementById('appsTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #f44336;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                            <p>加载失败，请刷新重试</p>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // 渲染应用表格
+        function renderAppsTable(apps) {
+            if (apps.length === 0) {
+                document.getElementById('appsTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                            <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 15px; opacity: 0.5;"></i>
+                            <p>暂无应用</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            const tbody = document.getElementById('appsTableBody');
+            tbody.innerHTML = apps.map(app => {
+                const platformClass = app.platform === 'android' ? 'platform-android' : 'platform-ios';
+                const platformText = app.platform === 'android' ? 'Android' : 'iOS';
+                const fileSize = formatFileSize(app.fileSize);
+                const uploadDate = new Date(app.uploadTime).toLocaleDateString('zh-CN');
+                
+                return `
+                    <tr>
+                        <td>
+                            <strong>${app.name}</strong>
+                            ${app.requiresPassword ? '<br><small style="color: #ff9800;">需要密码</small>' : ''}
+                        </td>
+                        <td>v${app.version}</td>
+                        <td><span class="app-platform ${platformClass}">${platformText}</span></td>
+                        <td>${fileSize}</td>
+                        <td>${app.downloadCount || 0}</td>
+                        <td>${uploadDate}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-edit" onclick="editApp('${app.id}')">
+                                    <i class="fas fa-edit"></i> 编辑
+                                </button>
+                                <button class="btn-delete" onclick="deleteApp('${app.id}')">
+                                    <i class="fas fa-trash"></i> 删除
+                                </button>
+                                <button class="btn-copy" onclick="copyDownloadLink('${app.id}')">
+                                    <i class="fas fa-copy"></i> 链接
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        // 加载统计数据
+        async function loadStats() {
+            // 这里应该调用API获取统计数据
+            // 暂时使用模拟数据
+            document.getElementById('statTotalApps').textContent = '12';
+            document.getElementById('statTotalDownloads').textContent = '1,234';
+            document.getElementById('statAndroidApps').textContent = '8';
+            document.getElementById('statIosApps').textContent = '4';
+        }
+        
+        // 编辑应用
+        function editApp(appId) {
+            alert('编辑功能开发中...');
+        }
+        
+        // 删除应用
+        async function deleteApp(appId) {
+            if (!confirm('确定要删除这个应用吗？此操作不可撤销。')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/admin/delete?id=${appId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                
+                if (response.ok) {
+                    showMessage('删除成功', 'success');
+                    loadAppsList(); // 刷新列表
+                } else {
+                    throw new Error('删除失败');
+                }
+            } catch (error) {
+                console.error('删除出错:', error);
+                showMessage('删除失败: ' + error.message, 'error');
+            }
+        }
+        
+        // 复制下载链接
+        function copyDownloadLink(appId) {
+            const link = `${window.location.origin}/api/apps/download?id=${appId}`;
+            navigator.clipboard.writeText(link).then(() => {
+                alert('下载链接已复制到剪贴板');
+            });
+        }
+        
+        // 修改管理员密码
+        async function changeAdminPassword() {
+            const newPassword = document.getElementById('newAdminPassword').value;
+            const confirmPassword = document.getElementById('confirmAdminPassword').value;
+            
+            if (!newPassword || !confirmPassword) {
+                alert('请输入新密码和确认密码');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('两次输入的密码不一致');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/admin/update-password', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ newPassword })
+                });
+                
+                if (response.ok) {
+                    alert('密码修改成功！请重新登录。');
+                    logout();
+                } else {
+                    throw new Error('密码修改失败');
+                }
+            } catch (error) {
+                console.error('修改密码出错:', error);
+                alert('修改失败: ' + error.message);
+            }
+        }
+        
+        // 退出登录
+        function logout() {
+            authToken = null;
+            localStorage.removeItem('adminToken');
+            location.reload();
+        }
+        
+        // 显示消息
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('uploadMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = `status-message ${type}`;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // 生成随机密码
+        function generateRandomPassword() {
+            return Math.random().toString(36).substr(2, 8);
+        }
+        
+        // 加载管理员数据
+        function loadAdminData() {
+            loadAppsList();
+        }
+        
+        // 页面加载时检查认证
+        document.addEventListener('DOMContentLoaded', checkAuth);
+        
+        // 搜索应用
+        document.getElementById('searchApp')?.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('.apps-table tbody tr');
+            
+            rows.forEach(row => {
+                const appName = row.querySelector('td:first-child strong').textContent.toLowerCase();
+                row.style.display = appName.includes(searchTerm) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

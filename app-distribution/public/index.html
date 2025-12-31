@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APP分发中心</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #FFD700;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .apps-section {
+            padding: 40px;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .section-title i {
+            color: #2196F3;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 25px;
+            border: 2px solid #2196F3;
+            background: white;
+            color: #2196F3;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .app-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #eee;
+        }
+        
+        .app-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .app-header {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .app-icon {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: #2196F3;
+        }
+        
+        .app-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        
+        .app-version {
+            background: rgba(255,255,255,0.2);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+        
+        .app-body {
+            padding: 25px;
+        }
+        
+        .app-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .app-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            min-height: 80px;
+        }
+        
+        .app-features {
+            margin-bottom: 25px;
+        }
+        
+        .feature-list {
+            list-style: none;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #555;
+        }
+        
+        .feature-list i {
+            color: #4CAF50;
+            font-size: 0.9rem;
+        }
+        
+        .download-section {
+            border-top: 1px solid #eee;
+            padding: 20px 25px;
+            background: #f9f9f9;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+        
+        .password-input:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+        
+        .download-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.3s;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .download-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .admin-link {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ff9800;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(255,152,0,0.3);
+            transition: transform 0.3s;
+        }
+        
+        .admin-link:hover {
+            transform: translateY(-3px);
+        }
+        
+        footer {
+            background: #1a237e;
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .qrcode-section {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .qrcode-item {
+            text-align: center;
+        }
+        
+        .qrcode-placeholder {
+            width: 150px;
+            height: 150px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            header {
+                padding: 25px 20px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .apps-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .admin-link {
+                bottom: 10px;
+                right: 10px;
+                font-size: 0.9rem;
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-mobile-alt"></i> APP分发中心</h1>
+            <p>安全、快速的Android/iOS应用分发平台，为企业提供专业的内测应用分发服务</p>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalApps">0</div>
+                    <div class="stat-label">应用总数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalDownloads">0</div>
+                    <div class="stat-label">总下载量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="androidApps">0</div>
+                    <div class="stat-label">Android应用</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="iosApps">0</div>
+                    <div class="stat-label">iOS应用</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="apps-section">
+            <h2 class="section-title">
+                <i class="fas fa-box-open"></i> 应用列表
+            </h2>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterApps('all')">全部应用</button>
+                <button class="filter-btn" onclick="filterApps('android')">
+                    <i class="fab fa-android"></i> Android (APK)
+                </button>
+                <button class="filter-btn" onclick="filterApps('ios')">
+                    <i class="fab fa-apple"></i> iOS (IPA)
+                </button>
+                <button class="filter-btn" onclick="filterApps('newest')">最新发布</button>
+                <button class="filter-btn" onclick="filterApps('popular')">最受欢迎</button>
+            </div>
+            
+            <div class="apps-grid" id="appsGrid">
+                <!-- 应用卡片会动态加载到这里 -->
+                <div style="grid-column: 1 / -1; text-align: center; padding: 60px; color: #666;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                    <p>正在加载应用列表...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="qrcode-section">
+            <div class="qrcode-item">
+                <div class="qrcode-placeholder">
+                    <i class="fas fa-qrcode" style="font-size: 3rem;"></i>
+                </div>
+                <p>扫描下载Android应用</p>
+            </div>
+            <div class="qrcode-item">
+                <div class="qrcode-placeholder">
+                    <i class="fas fa-qrcode" style="font-size: 3rem;"></i>
+                </div>
+                <p>扫描下载iOS应用</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 APP分发中心 | 专业的企业应用分发解决方案</p>
+            <p style="margin-top: 10px; opacity: 0.8; font-size: 0.9rem;">
+                本平台仅用于企业内部测试使用，请勿用于商业分发
+            </p>
+        </footer>
+    </div>
+    
+    <a href="admin.html" class="admin-link">
+        <i class="fas fa-lock"></i> 管理员入口
+    </a>
+
+    <!-- 下载密码模态框 -->
+    <div id="passwordModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 40px; border-radius: 15px; max-width: 500px; width: 90%;">
+            <h2 style="margin-bottom: 20px; color: #333;">输入下载密码</h2>
+            <p style="margin-bottom: 20px; color: #666;">此应用需要密码才能下载，请输入管理员提供的下载密码：</p>
+            <input type="password" id="modalPassword" class="password-input" placeholder="请输入下载密码">
+            <div style="display: flex; gap: 15px; margin-top: 25px;">
+                <button onclick="confirmDownload()" style="flex: 1; padding: 15px; background: #4CAF50; color: white; border: none; border-radius: 8px; cursor: pointer;">确认下载</button>
+                <button onclick="closeModal()" style="flex: 1; padding: 15px; background: #f44336; color: white; border: none; border-radius: 8px; cursor: pointer;">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentApps = [];
+        let currentAppId = null;
+        
+        // 加载应用列表
+        async function loadApps() {
+            try {
+                const response = await fetch('/api/apps/list');
+                if (!response.ok) {
+                    throw new Error('加载失败');
+                }
+                
+                const apps = await response.json();
+                currentApps = apps;
+                
+                // 更新统计
+                document.getElementById('totalApps').textContent = apps.length;
+                document.getElementById('androidApps').textContent = apps.filter(a => a.platform === 'android').length;
+                document.getElementById('iosApps').textContent = apps.filter(a => a.platform === 'ios').length;
+                document.getElementById('totalDownloads').textContent = apps.reduce((sum, app) => sum + (app.downloadCount || 0), 0);
+                
+                // 渲染应用列表
+                renderApps(apps);
+                
+            } catch (error) {
+                console.error('加载应用列表出错:', error);
+                document.getElementById('appsGrid').innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 60px; color: #f44336;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                        <p>加载应用列表失败，请刷新页面重试</p>
+                        <button onclick="loadApps()" style="margin-top: 20px; padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            重新加载
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        // 渲染应用卡片
+        function renderApps(apps) {
+            if (apps.length === 0) {
+                document.getElementById('appsGrid').innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 60px; color: #666;">
+                        <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                        <p>暂无应用，管理员上传后将会显示在这里</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const appsHtml = apps.map(app => {
+                const platformIcon = app.platform === 'android' ? 'fab fa-android' : 'fab fa-apple';
+                const platformColor = app.platform === 'android' ? '#4CAF50' : '#666666';
+                const fileSize = formatFileSize(app.fileSize);
+                const uploadDate = new Date(app.uploadTime).toLocaleDateString('zh-CN');
+                
+                return `
+                    <div class="app-card" data-platform="${app.platform}">
+                        <div class="app-header">
+                            <div class="app-icon">
+                                <i class="${platformIcon}"></i>
+                            </div>
+                            <div class="app-info">
+                                <h3>${app.name}</h3>
+                                <span class="app-version">v${app.version}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="app-body">
+                            <div class="app-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-weight-hanging"></i>
+                                    <span>${fileSize}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>${uploadDate}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-download"></i>
+                                    <span>${app.downloadCount || 0}次下载</span>
+                                </div>
+                            </div>
+                            
+                            <div class="app-description">
+                                ${app.description || '暂无描述'}
+                            </div>
+                            
+                            <div class="app-features">
+                                <ul class="feature-list">
+                                    <li><i class="fas fa-check"></i> ${app.platform === 'android' ? 'Android 5.0+' : 'iOS 11.0+'}</li>
+                                    <li><i class="fas fa-check"></i> ${app.requiresPassword ? '需要下载密码' : '公开下载'}</li>
+                                    <li><i class="fas fa-check"></i> 安全扫描通过</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="download-section">
+                            ${app.requiresPassword ? `
+                                <button class="download-btn" onclick="requestDownload('${app.id}')">
+                                    <i class="fas fa-lock"></i> 密码下载
+                                </button>
+                            ` : `
+                                <button class="download-btn" onclick="downloadApp('${app.id}', null)">
+                                    <i class="fas fa-download"></i> 立即下载
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('appsGrid').innerHTML = appsHtml;
+        }
+        
+        // 过滤应用
+        function filterApps(type) {
+            // 更新按钮状态
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            let filteredApps = [...currentApps];
+            
+            switch(type) {
+                case 'android':
+                    filteredApps = currentApps.filter(app => app.platform === 'android');
+                    break;
+                case 'ios':
+                    filteredApps = currentApps.filter(app => app.platform === 'ios');
+                    break;
+                case 'newest':
+                    filteredApps = [...currentApps].sort((a, b) => 
+                        new Date(b.uploadTime) - new Date(a.uploadTime)
+                    );
+                    break;
+                case 'popular':
+                    filteredApps = [...currentApps].sort((a, b) => 
+                        (b.downloadCount || 0) - (a.downloadCount || 0)
+                    );
+                    break;
+            }
+            
+            renderApps(filteredApps);
+        }
+        
+        // 请求下载（需要密码的应用）
+        function requestDownload(appId) {
+            currentAppId = appId;
+            document.getElementById('passwordModal').style.display = 'flex';
+            document.getElementById('modalPassword').focus();
+        }
+        
+        // 确认下载
+        async function confirmDownload() {
+            const password = document.getElementById('modalPassword').value;
+            if (!password) {
+                alert('请输入下载密码');
+                return;
+            }
+            
+            await downloadApp(currentAppId, password);
+            closeModal();
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+            document.getElementById('modalPassword').value = '';
+            currentAppId = null;
+        }
+        
+        // 下载应用
+        async function downloadApp(appId, password) {
+            try {
+                const url = password 
+                    ? `/api/apps/download?id=${appId}&password=${encodeURIComponent(password)}`
+                    : `/api/apps/download?id=${appId}`;
+                
+                // 打开下载链接（服务器会处理验证和重定向）
+                window.open(url, '_blank');
+                
+                // 更新下载计数（异步）
+                fetch(`/api/apps/download?id=${appId}&countOnly=true`, {
+                    method: 'POST'
+                }).catch(console.error);
+                
+            } catch (error) {
+                console.error('下载失败:', error);
+                alert('下载失败: ' + error.message);
+            }
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // 页面加载时获取应用列表
+        document.addEventListener('DOMContentLoaded', loadApps);
+        
+        // 点击模态框外部关闭
+        document.getElementById('passwordModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
